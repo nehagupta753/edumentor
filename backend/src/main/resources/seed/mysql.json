@@ -1,0 +1,182 @@
+{
+  "course": {
+    "title": "MySQL Fundamentals",
+    "description": "Practise SQL in a local MySQL database. Build tables, query related data, and work with transactions and indexes."
+  },
+  "modules": [
+    {
+      "title": "Get started",
+      "position": 1,
+      "lessons": [
+        {
+          "title": "Tables, rows and columns",
+          "description": "Read the example, run the SQL exercise, and take the quiz in EduMentor.",
+          "content": "Use a local MySQL practice database.\n\nCREATE DATABASE IF NOT EXISTS edumentor_practice;\nUSE edumentor_practice;\nCREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(50) NOT NULL, price DECIMAL(8,2) NOT NULL);\nINSERT INTO products VALUES (1, 'Notebook', 80.00), (2, 'Pen', 15.00), (3, 'Folder', 45.00);\n\nAssignment: add a fourth product, then list the table with SELECT * FROM products. Run the INSERT statements once in a fresh practice database.",
+          "cards": [
+            [
+              "Which type stores prices with exactly two decimal places?",
+              "DECIMAL(8,2). DECIMAL stores exact fixed-point values."
+            ]
+          ],
+          "quiz": [
+            {
+              "q": "Which type stores prices with exactly two decimal places?",
+              "o": [
+                "INT",
+                "DECIMAL(8,2)",
+                "VARCHAR(50)",
+                "DATE"
+              ],
+              "c": "B",
+              "e": "DECIMAL stores exact fixed-point values.",
+              "topic": "Tables, rows and columns",
+              "difficulty": 1
+            }
+          ]
+        },
+        {
+          "title": "Filtering and sorting",
+          "description": "Read the example, run the SQL exercise, and take the quiz in EduMentor.",
+          "content": "Run SELECT name, price FROM products WHERE price >= 40 ORDER BY price DESC; on the table from the previous lesson. WHERE selects rows and ORDER BY determines their order.\n\nAssignment: select just the cheapest product using ORDER BY price ASC, id ASC LIMIT 1.",
+          "cards": [
+            [
+              "Which clause chooses which rows are returned?",
+              "WHERE. WHERE applies a condition to each candidate row."
+            ]
+          ],
+          "quiz": [
+            {
+              "q": "Which clause chooses which rows are returned?",
+              "o": [
+                "SELECT",
+                "ORDER BY",
+                "WHERE",
+                "LIMIT"
+              ],
+              "c": "C",
+              "e": "WHERE applies a condition to each candidate row.",
+              "topic": "Filtering and sorting",
+              "difficulty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Work across tables",
+      "position": 2,
+      "lessons": [
+        {
+          "title": "Foreign keys and joins",
+          "description": "Read the example, run the SQL exercise, and take the quiz in EduMentor.",
+          "content": "Create a related table in your practice database.\n\nCREATE TABLE sales (id INT PRIMARY KEY, product_id INT NOT NULL, units INT NOT NULL, FOREIGN KEY (product_id) REFERENCES products(id));\nINSERT INTO sales VALUES (1, 1, 2), (2, 2, 3), (3, 1, 1);\nSELECT p.name, s.units FROM products p JOIN sales s ON s.product_id = p.id;\n\nAssignment: change the query to LEFT JOIN and find the products with no sales using WHERE s.id IS NULL.",
+          "cards": [
+            [
+              "Which join keeps products even when there are no matching sales?",
+              "LEFT JOIN from products. LEFT JOIN retains every row from its left table."
+            ]
+          ],
+          "quiz": [
+            {
+              "q": "Which join keeps products even when there are no matching sales?",
+              "o": [
+                "INNER JOIN",
+                "LEFT JOIN from products",
+                "CROSS JOIN",
+                "RIGHT JOIN from products"
+              ],
+              "c": "B",
+              "e": "LEFT JOIN retains every row from its left table.",
+              "topic": "Foreign keys and joins",
+              "difficulty": 1
+            }
+          ]
+        },
+        {
+          "title": "Totals and groups",
+          "description": "Read the example, run the SQL exercise, and take the quiz in EduMentor.",
+          "content": "Run SELECT product_id, SUM(units) AS total_units FROM sales GROUP BY product_id HAVING SUM(units) >= 3; in the practice database. HAVING filters groups after aggregation.\n\nAssignment: join products to sales, group by product ID and name, and calculate revenue as SUM(units * price).",
+          "cards": [
+            [
+              "Which clause filters by SUM(units) after grouping?",
+              "HAVING. HAVING filters groups, including by aggregate expressions."
+            ]
+          ],
+          "quiz": [
+            {
+              "q": "Which clause filters by SUM(units) after grouping?",
+              "o": [
+                "WHERE",
+                "ORDER BY",
+                "HAVING",
+                "LIMIT"
+              ],
+              "c": "C",
+              "e": "HAVING filters groups, including by aggregate expressions.",
+              "topic": "Totals and groups",
+              "difficulty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Change data safely",
+      "position": 3,
+      "lessons": [
+        {
+          "title": "Updates and transactions",
+          "description": "Read the example, run the SQL exercise, and take the quiz in EduMentor.",
+          "content": "Use the practice database only. START TRANSACTION; then UPDATE products SET price = 85.00 WHERE id = 1; and check the row with SELECT. ROLLBACK; restores the previous price when the table uses InnoDB.\n\nAssignment: make a second price change in a new transaction, verify it, then use COMMIT to keep it.",
+          "cards": [
+            [
+              "Which statement undoes an uncommitted InnoDB update?",
+              "ROLLBACK. ROLLBACK discards changes in the current transaction."
+            ]
+          ],
+          "quiz": [
+            {
+              "q": "Which statement undoes an uncommitted InnoDB update?",
+              "o": [
+                "COMMIT",
+                "ROLLBACK",
+                "SELECT",
+                "EXPLAIN"
+              ],
+              "c": "B",
+              "e": "ROLLBACK discards changes in the current transaction.",
+              "topic": "Updates and transactions",
+              "difficulty": 1
+            }
+          ]
+        },
+        {
+          "title": "Indexes and query plans",
+          "description": "Read the example, run the SQL exercise, and take the quiz in EduMentor.",
+          "content": "Run EXPLAIN SELECT * FROM products WHERE id = 1; and read the possible_keys and key columns. An index can speed up reads, with extra storage and write cost. MySQL can still choose a scan for a small table.\n\nAssignment: compare EXPLAIN for a lookup by id and a lookup by name. Add CREATE INDEX products_name_idx ON products(name); and compare again.",
+          "cards": [
+            [
+              "Which command shows the query plan without returning matching rows?",
+              "EXPLAIN. EXPLAIN describes the execution plan chosen by MySQL."
+            ]
+          ],
+          "quiz": [
+            {
+              "q": "Which command shows the query plan without returning matching rows?",
+              "o": [
+                "UPDATE",
+                "COMMIT",
+                "EXPLAIN",
+                "SHOW TABLES"
+              ],
+              "c": "C",
+              "e": "EXPLAIN describes the execution plan chosen by MySQL.",
+              "topic": "Indexes and query plans",
+              "difficulty": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

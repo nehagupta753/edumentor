@@ -1,0 +1,1 @@
+ALTER TABLE quiz_results ADD COLUMN counts_toward_limit BOOLEAN NOT NULL DEFAULT TRUE;

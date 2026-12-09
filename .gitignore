@@ -1,0 +1,7 @@
+.env
+node_modules/
+dist/
+target/
+.angular/
+.source-backup/
+.qa/

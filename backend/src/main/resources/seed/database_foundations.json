@@ -1,0 +1,210 @@
+{
+  "course": {
+    "title": "Database Management Systems",
+    "description": "Design relational keys and reason about transactions in a course registration database."
+  },
+  "modules": [
+    {
+      "title": "Relational design",
+      "position": 1,
+      "lessons": [
+        {
+          "title": "Keys and referential integrity",
+          "description": "Choose candidate keys and enforce relationships between tables.",
+          "content": "A student can change their email address. Assign each student a stable student_id and use it as the primary key. A unique constraint on email preserves its separate business rule.\n\nIn Enrollment(student_id, course_id), a composite primary key prevents a student from enrolling twice in the same course. Each column also references the corresponding parent table. Together these constraints prevent duplicate registrations and dangling references.\n\nPractice: write the primary key and two foreign keys for Enrollment. Decide what should happen to enrollment records when a course is archived.",
+          "cards": [
+            [
+              "Which property distinguishes a candidate key from a superkey?",
+              "Minimality. Removing any column from a candidate key breaks its uniqueness guarantee."
+            ],
+            [
+              "What does a foreign key require?",
+              "Each non-null referencing value must match a referenced key in the parent table."
+            ]
+          ],
+          "quiz": [
+            {
+              "q": "What does a primary key identify?",
+              "o": [
+                "A row",
+                "A database server",
+                "A transaction",
+                "An index page"
+              ],
+              "c": "A",
+              "e": "A primary key uniquely identifies a row.",
+              "topic": "Keys",
+              "difficulty": 1
+            },
+            {
+              "q": "Which constraint links Enrollment to an existing student?",
+              "o": [
+                "CHECK",
+                "FOREIGN KEY",
+                "DEFAULT",
+                "UNIQUE"
+              ],
+              "c": "B",
+              "e": "The referencing column must match a key in Students.",
+              "topic": "Referential integrity",
+              "difficulty": 1
+            },
+            {
+              "q": "Which key prevents duplicate enrollments in the same course?",
+              "o": [
+                "student_id alone",
+                "course_id alone",
+                "(student_id, course_id)",
+                "enrolled_at alone"
+              ],
+              "c": "C",
+              "e": "Each student-course pair is unique, while each individual value may recur.",
+              "topic": "Keys",
+              "difficulty": 2
+            },
+            {
+              "q": "Why keep a separate unique constraint on email when student_id is the primary key?",
+              "o": [
+                "To support null IDs",
+                "To enforce the email business rule",
+                "To create a second primary key",
+                "To disable updates"
+              ],
+              "c": "B",
+              "e": "A primary key on student_id says nothing about two rows sharing an email.",
+              "topic": "Keys",
+              "difficulty": 2
+            },
+            {
+              "q": "A department code uniquely identifies a department. Which set is a superkey but is not minimal?",
+              "o": [
+                "department_code",
+                "(department_code, department_name)",
+                "department_name alone with duplicates",
+                "campus alone with duplicates"
+              ],
+              "c": "B",
+              "e": "The name is redundant because the code alone identifies the row.",
+              "topic": "Keys",
+              "difficulty": 3
+            },
+            {
+              "q": "A course has historical enrollments. Which design preserves those records and prevents dangling references?",
+              "o": [
+                "Delete the course and leave orphan rows",
+                "Disable all foreign keys",
+                "Archive the course with a status and retain its key",
+                "Reuse its ID for the next course"
+              ],
+              "c": "C",
+              "e": "Archival preserves the meaning and validity of historical enrollment references.",
+              "topic": "Referential integrity",
+              "difficulty": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Transaction processing",
+      "position": 2,
+      "lessons": [
+        {
+          "title": "Atomic transfers and concurrent updates",
+          "description": "Protect multi-step changes and recognize lost updates.",
+          "content": "Suppose a department transfers 100 credits between two course budgets. Debiting the first budget and crediting the second belong in one transaction. If the second update fails, rolling back restores both balances.\n\nAtomicity alone does not resolve every concurrency problem. If two sessions read the same balance, calculate new balances independently, and overwrite the row, one update can be lost. An atomic UPDATE that adds a delta, or a transaction that locks the selected row before calculating, can preserve both changes.\n\nPractice: trace two concurrent sessions with a starting balance of 100 and increments of 10 and 20. Compare overwriting from stale reads with adding deltas in the database.",
+          "cards": [
+            [
+              "Why group a debit and credit into one transaction?",
+              "Atomic commit prevents half of a transfer from becoming permanent."
+            ],
+            [
+              "What is a lost update?",
+              "One session overwrites a change made by another session using a stale value."
+            ]
+          ],
+          "quiz": [
+            {
+              "q": "Which operation discards uncommitted changes?",
+              "o": [
+                "COMMIT",
+                "ROLLBACK",
+                "SELECT",
+                "GRANT"
+              ],
+              "c": "B",
+              "e": "Rollback discards the transaction's pending changes.",
+              "topic": "Atomicity",
+              "difficulty": 1
+            },
+            {
+              "q": "What makes an accepted transaction survive a restart?",
+              "o": [
+                "Durability",
+                "Minimality",
+                "Ordering by primary key",
+                "Projection"
+              ],
+              "c": "A",
+              "e": "Durability concerns preservation of committed data.",
+              "topic": "Atomicity",
+              "difficulty": 1
+            },
+            {
+              "q": "A debit succeeds and the corresponding credit fails. What should the transaction do?",
+              "o": [
+                "Commit the debit",
+                "Retry from another database without a transaction",
+                "Roll back the transfer",
+                "Ignore the credit"
+              ],
+              "c": "C",
+              "e": "The two updates are one logical operation.",
+              "topic": "Atomicity",
+              "difficulty": 2
+            },
+            {
+              "q": "Two readers calculate new balances from the same old balance and overwrite each other. Which anomaly occurred?",
+              "o": [
+                "Dirty schema",
+                "Lost update",
+                "Key duplication",
+                "Referential cycle"
+              ],
+              "c": "B",
+              "e": "The later write replaces the earlier change.",
+              "topic": "Concurrency",
+              "difficulty": 2
+            },
+            {
+              "q": "Two transactions add 10 and 20 with atomic UPDATE balance = balance + delta, starting at 100. Both commit. What balance should remain?",
+              "o": [
+                "110",
+                "120",
+                "100",
+                "130"
+              ],
+              "c": "D",
+              "e": "Each update adds to the current stored value, preserving both increments.",
+              "topic": "Concurrency",
+              "difficulty": 3
+            },
+            {
+              "q": "Which strategy protects a multi-step decision based on a shared balance?",
+              "o": [
+                "Read it without a transaction",
+                "Cache it overnight",
+                "Lock the row during the decision and update",
+                "Drop the primary key"
+              ],
+              "c": "C",
+              "e": "Holding the relevant row lock through commit prevents competing writers from changing the balance during the decision.",
+              "topic": "Concurrency",
+              "difficulty": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
