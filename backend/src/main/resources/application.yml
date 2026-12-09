@@ -49,7 +49,7 @@ app:
   video:
     web-fallback: ${VIDEO_WEB_FALLBACK:true}   # find videos through YouTube web search when the official API is not set up
   jwt:
-    secret: ${JWT_SECRET:change-this-secret-change-this-secret-32bytes-min}
+    secret: ${JWT_SECRET}
     access-minutes: 15
     refresh-days: 7
   ai:
@@ -75,8 +75,9 @@ app:
     compile-timeout-sec: 60
     run-timeout-sec: 10
   seed:
-    admin-email: admin@learnai.com
-    admin-password: Admin@123
+    demo-enabled: ${DEMO_MODE:false}
+    admin-email: ${ADMIN_EMAIL:}
+    admin-password: ${ADMIN_PASSWORD:}
     reset-demo-passwords: ${SEED_RESET_DEMO_PASSWORDS:false}
 
 springdoc:

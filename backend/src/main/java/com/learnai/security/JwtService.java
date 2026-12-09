@@ -15,6 +15,9 @@ public class JwtService {
   private final long accessMinutes;
 
   public JwtService(@Value("${app.jwt.secret}") String secret, @Value("${app.jwt.access-minutes}") long accessMinutes) {
+    if (secret.isBlank() || secret.equals("change-this-secret-change-this-secret-32bytes-min")
+        || secret.equals("replace-with-a-long-random-string-at-least-32-chars"))
+      throw new IllegalStateException("Configure JWT_SECRET with a private random key of at least 32 bytes.");
     this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     this.accessMinutes = accessMinutes;
   }

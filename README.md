@@ -21,7 +21,7 @@ On Windows, install Java 21 or later, Maven, Node.js with npm, and MySQL. Copy `
 
 1. Start your existing MySQL service and run `start-all.bat`. It checks MySQL and port 8080, builds Angular, and packages the production site and API into one Spring Boot JAR.
 2. Once Spring Boot reports that it has started, open [EduMentor AI](http://localhost:8080). Leave the startup window open while using the app. Press Ctrl+C to stop it.
-3. Use your existing accounts or the demo credentials below on a fresh database.
+3. Set a randomly generated JWT_SECRET (at least 32 bytes) before startup. For a fresh private deployment, set ADMIN_EMAIL and a unique ADMIN_PASSWORD of 16 or more characters. For a local demo, set DEMO_MODE=true in your ignored .env file.
 
 For Angular development with live reload, run `run-backend.bat` and `run-frontend.bat` separately and open [the Angular development server](http://localhost:4200). The dev server forwards `/api` to port 8080. Set `EDUMENTOR_API_ORIGIN` in the frontend shell to use a different backend.
 
@@ -181,8 +181,8 @@ Start MySQL locally using your preferred database credentials, or start a MySQL 
 
 ```bash
 docker run -d --name mysql \
-  -p 3306:3306 \
-  -e MYSQL_ROOT_PASSWORD=root \
+  -p 127.0.0.1:3306:3306 \
+  -e MYSQL_ROOT_PASSWORD="${DB_PASSWORD:?Set DB_PASSWORD first}" \
   mysql:8.4
 ```
 
@@ -197,7 +197,7 @@ The application can run without an AI API key for course study, existing flashca
 To enable AI-powered tutoring, quizzes, summaries and recommendations:
 
 1. Obtain an API key from a supported provider, such as [Google AI Studio](https://aistudio.google.com/apikey) or [Groq](https://console.groq.com/keys).
-2. Start the backend and log in using the administrator demo account.
+2. Start the backend and log in using your administrator account.
 3. Navigate to **Admin → AI Settings**.
 4. Select a provider, enter the API key, save the settings and test the connection.
 
@@ -244,13 +244,15 @@ The Angular application runs at:
 
 ## 🔑 Demo Accounts
 
-The application provides demo accounts for testing the different roles. The login page includes one-click buttons to fill in the demo credentials.
+With DEMO_MODE=true, the application provides demo accounts for testing the different roles. The login page includes one-click buttons to fill in the demo credentials.
 
 | Role | Email | Password |
 |---|---|---|
 | Student | `student@learnai.com` | `Student@123` |
 | Instructor | `instructor@learnai.com` | `Instructor@123` |
 | Admin | `admin@learnai.com` | `Admin@123` |
+
+When upgrading from the old public signing default, generate a new JWT_SECRET. If you have encrypted provider keys, re-enter them in Admin settings after rotation, or configure SETTINGS_ENCRYPTION_KEY with your previous private encryption key.
 
 **Security note:** These credentials are for local demonstration only. Existing demo passwords are preserved on startup. The listed passwords apply to a fresh local demo database.
 

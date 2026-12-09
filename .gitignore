@@ -5,3 +5,4 @@ target/
 .angular/
 .source-backup/
 .qa/
+/backend/uploads/

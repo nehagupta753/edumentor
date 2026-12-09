@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Api } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
 
 @Component({
@@ -26,7 +27,7 @@ import { AuthService } from '../core/auth.service';
         <button (click)="submit()">{{ mode === 'login' ? 'Login' : 'Register' }}</button>
         <button class="secondary" (click)="mode = mode === 'login' ? 'register' : 'login'">{{ mode === 'login' ? 'Need an account?' : 'Have an account?' }}</button>
       </div>
-      @if (mode === 'login') {
+      @if (mode === 'login' && demoEnabled) {
         <p class="muted" style="margin-top:16px">Demo accounts - click to fill:</p>
         <div class="row">
           <button class="secondary" (click)="fill('student@learnai.com','Student@123')">Student</button>
@@ -40,7 +41,13 @@ export class LoginComponent {
   mode = 'login'; show = false;
   f = { name: '', email: '', password: '' };
   error = '';
-  constructor(private auth: AuthService, private router: Router) {}
+  demoEnabled = false;
+  constructor(private auth: AuthService, private router: Router, api: Api) {
+    api.get<{demoEnabled: boolean}>('/auth/version').subscribe({
+      next: info => this.demoEnabled = info.demoEnabled === true,
+      error: () => this.demoEnabled = false
+    });
+  }
   fill(email: string, password: string) { this.f.email = email; this.f.password = password; this.error = ''; }
   submit() {
     this.error = '';

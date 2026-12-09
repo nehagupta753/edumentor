@@ -37,11 +37,24 @@ public class DataSeeder implements CommandLineRunner {
   @Value("${app.seed.admin-password}") private String adminPassword;
   @Value("${app.seed.reset-demo-passwords}") private boolean resetDemoPasswords;
 
+  @Value("${app.seed.demo-enabled}") private boolean demoEnabled;
+
   @Override
   public void run(String... args) throws Exception {
     seedBadges();
     seedRules();
-    demoUser("Admin", adminEmail, adminPassword, Role.ADMIN);
+    if (!demoEnabled) {
+      disableDefaultLogin("admin@learnai.com", "Admin@123");
+      disableDefaultLogin("instructor@learnai.com", "Instructor@123");
+      disableDefaultLogin("student@learnai.com", "Student@123");
+      if (!adminEmail.isBlank() || !adminPassword.isBlank()) {
+        if (adminEmail.isBlank() || adminPassword.length() < 16)
+          throw new IllegalStateException("Set ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 16 characters.");
+        if (!users.existsByEmail(adminEmail)) demoUser("Administrator", adminEmail, adminPassword, Role.ADMIN);
+      }
+      return;
+    }
+    demoUser("Admin", "admin@learnai.com", "Admin@123", Role.ADMIN);
     User instructor = demoUser("Ivy Instructor", "instructor@learnai.com", "Instructor@123", Role.INSTRUCTOR);
     demoUser("Sam Student", "student@learnai.com", "Student@123", Role.STUDENT);
     seedCurriculum(instructor);
@@ -64,6 +77,12 @@ public class DataSeeder implements CommandLineRunner {
       users.save(u);
     }
     return u;
+  }
+
+  private void disableDefaultLogin(String email, String defaultPassword) {
+    users.findByEmail(email).filter(User::isEnabled)
+        .filter(user -> encoder.matches(defaultPassword, user.getPasswordHash()))
+        .ifPresent(user -> { user.setEnabled(false); users.save(user); });
   }
 
   private void seedBadges() {

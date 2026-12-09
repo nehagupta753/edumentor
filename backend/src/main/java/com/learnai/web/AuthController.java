@@ -20,8 +20,9 @@ import java.util.*;
 public class AuthController {
   private final AuthService auth;
   @Value("${app.version}") private String version;
+  @Value("${app.seed.demo-enabled}") private boolean demoEnabled;
   /** The frontend compares this with its own version to warn when backend and frontend come from different folders. */
-  @GetMapping("/version") public Map<String, String> version() { return Map.of("version", version); }
+  @GetMapping("/version") public Map<String, Object> version() { return Map.of("version", version, "demoEnabled", demoEnabled); }
   @PostMapping("/register") public AuthResponse register(@Valid @RequestBody RegisterRequest r) { return auth.register(r); }
   @PostMapping("/login") public AuthResponse login(@Valid @RequestBody LoginRequest r) { return auth.login(r); }
   @PostMapping("/refresh") public AuthResponse refresh(@Valid @RequestBody RefreshRequest r) { return auth.refresh(r.refreshToken()); }

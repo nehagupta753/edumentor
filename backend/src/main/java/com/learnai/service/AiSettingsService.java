@@ -72,7 +72,7 @@ public class AiSettingsService {
                            @Value("${spring.ai.openai.embedding.embeddings-path}") String envEmbPath,
                            @Value("${spring.ai.openai.chat.options.model}") String envModel,
                            @Value("${spring.ai.openai.embedding.options.model}") String envEmbModel,
-                           @Value("${app.jwt.secret}") String jwtSecret) {
+                           @Value("${SETTINGS_ENCRYPTION_KEY:${app.jwt.secret}}") String jwtSecret) {
     this.repo = repo;
     this.envChatBuilder = envChatBuilder;
     this.envEmbedding = envEmbedding;
