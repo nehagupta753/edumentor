@@ -1,0 +1,9 @@
+.git
+.env*
+.qa
+.source-backup
+**/node_modules
+**/.angular
+**/dist
+**/target
+**/uploads

@@ -1,8 +1,10 @@
 package com.learnai.service;
 
+import com.learnai.common.ApiException;
 import com.learnai.dto.Dtos.RunResult;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -45,7 +47,7 @@ public class SandboxService {
     if (m.equals("docker")) return true;
     return dockerReady();
   }
-  public String mode() { return useDocker() ? "docker" : "local"; }
+  public String mode() { return "disabled".equals(configuredMode()) ? "disabled" : useDocker() ? "docker" : "local"; }
 
   /** Source-code blocklist, applied only in local mode. */
   public String forbidden(String code) {
@@ -89,6 +91,10 @@ public class SandboxService {
   }
 
   public Path prepare(String code) throws IOException {
+    if ("disabled".equals(configuredMode())) {
+      throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE,
+          "Java execution is unavailable on this deployment.");
+    }
     Path root = Path.of(workDir);
     Files.createDirectories(root);
     Path dir = Files.createTempDirectory(root, "sbx-");

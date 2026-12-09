@@ -12,6 +12,7 @@ const norm = (s: string) => (s || '').replace(/\r/g, '').trim().split('\n').map(
   imports: [FormsModule],
   template: `
     <h2>💻 Java practice</h2>
+    @if (mode === 'disabled') { <p class="muted">Java execution is unavailable on this deployment.</p> }
     @if (mode === 'local') { <p class="muted"><b>Local Java runner.</b> Run and Submit execute code directly on the server with a time limit. Use this mode for trusted code only.</p> }
     <div class="two" style="grid-template-columns:minmax(260px,1fr) 2fr">
       <div>
@@ -30,8 +31,8 @@ const norm = (s: string) => (s || '').replace(/\r/g, '').trim().split('\n').map(
             <textarea #editor class="code" [(ngModel)]="code" spellcheck="false"></textarea>
             <label class="muted">Input for <b>Run</b> (stdin) - already filled with the sample input; edit it to try other values</label>
             <textarea rows="3" [(ngModel)]="stdin" placeholder="Input for your program"></textarea>
-            <div class="row"><button class="secondary" (click)="run()" [disabled]="busy">▶ Run</button>
-              @if (auth.hasRole('STUDENT')) { <button (click)="submit()" [disabled]="busy">✔ Submit (runs all tests)</button> }
+            <div class="row"><button class="secondary" (click)="run()" [disabled]="busy || mode === 'disabled'">▶ Run</button>
+              @if (auth.hasRole('STUDENT')) { <button (click)="submit()" [disabled]="busy || mode === 'disabled'">✔ Submit (runs all tests)</button> }
               <button class="secondary" (click)="reset()">↺ Reset code</button>
               <button class="secondary" (click)="useSample()">Use sample input</button>
               @if (busy) { <span class="muted">Running…</span> }</div>

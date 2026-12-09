@@ -25,6 +25,12 @@ On Windows, install Java 21 or later, Maven, Node.js with npm, and MySQL. Copy `
 
 For Angular development with live reload, run `run-backend.bat` and `run-frontend.bat` separately and open [the Angular development server](http://localhost:4200). The dev server forwards `/api` to port 8080. Set `EDUMENTOR_API_ORIGIN` in the frontend shell to use a different backend.
 
+### Deploy on Render
+
+Connect the GitHub repository to a Render Blueprint. The root `render.yaml` deploys Angular and Spring Boot together. Supply a JDBC URL for a reachable MySQL database, its username and password, and the initial administrator's email and password through the Render dashboard. For an external MySQL provider, configure certificate verification in the JDBC URL as directed by that provider. Render generates the JWT signing key.
+
+The free web service uses temporary local storage for uploads. For durable uploads, use a paid web service with a persistent disk and set `UPLOADS_DIR` to its mount path. The Blueprint disables Java execution on the public service until a separate isolated runner is available.
+
 For Gemini, retain the Gemini endpoint and model lines from `.env.example` and set `AI_API_KEY` locally, or use **Administration → AI Settings** to select Gemini and test the connection. The built-in preset uses Gemini 3.5 Flash-Lite and Google's OpenAI-compatible endpoint. A provider connection requires a valid key and model access. [Google Gemini API documentation](https://aistudio.google.com/docs/openai)
 
 An instructor can create a draft quiz on a lesson and assign each question a topic and difficulty. Publishing a quiz with at least one tagged question in each of Easy, Medium, and Hard enables adaptive mode. Provide several questions per level to let difficulty adjustments take effect as the bank is depleted. Students see one question at a time and get explanations after finishing. The performance page shows topic accuracy once evidence is collected, a weighted estimate from three to five recent scores, and score changes between attempts on the same quiz.
